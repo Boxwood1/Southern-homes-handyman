@@ -1,0 +1,51 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.code-workspace
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+wp-config.php
+wp-config-local.php
+
+# Logs
+*.log
+wp-content/debug.log
+wp-content/*.log
+error_log
+
+# WordPress uploads & generated media
+wp-content/uploads/
+wp-content/uploads-webpc/
+wp-content/blogs.dir/
+wp-content/cache/
+wp-content/litespeed/
+wp-content/wflogs/
+wp-content/upgrade/
+wp-content/upgrade-temp-backup/
+wp-content/backup*/
+wp-content/backups/
+wp-content/ai1wm-backups/
+wp-content/updraft/
+wp-content/temp/
+wp-content/tmp/
+
+# Plugin / theme install scratch
+wp-content/plugins/*/node_modules/
+wp-content/themes/*/node_modules/
+node_modules/
+vendor/
+
+# Local helpers (optional to track; keep tunnel script if you want)
+# start-db-tunnel.sh
+
+# PHP / server junk
+.phpunit.result.cache
+.php-cs-fixer.cache
