@@ -41,14 +41,9 @@ wp-content/tmp/
 wp-content/plugins/*/node_modules/
 wp-content/themes/*/node_modules/
 node_modules/
-# Ignore plugin/theme Composer vendor trees by default.
-# Keep WP core JS vendor + Google Site Kit autoload files (required at runtime).
+# Root Composer only. WordPress plugins ship required vendor/ runtime files —
+# do NOT ignore wp-content/plugins/**/vendor or the site fatals on deploy.
 /vendor/
-**/vendor/
-!wp-includes/js/dist/vendor/
-!wp-includes/js/dist/vendor/**
-!wp-content/plugins/google-site-kit/**/vendor/
-!wp-content/plugins/google-site-kit/**/vendor/**
 
 # Local helpers (optional to track; keep tunnel script if you want)
 # start-db-tunnel.sh
