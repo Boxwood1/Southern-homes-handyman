@@ -46,6 +46,9 @@ vendor/
 # Local helpers (optional to track; keep tunnel script if you want)
 # start-db-tunnel.sh
 
+# Local audit / recovery dumps (not for remote)
+_audit_backups/
+
 # PHP / server junk
 .phpunit.result.cache
 .php-cs-fixer.cache
