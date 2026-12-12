@@ -41,10 +41,12 @@ wp-content/tmp/
 wp-content/plugins/*/node_modules/
 wp-content/themes/*/node_modules/
 node_modules/
-# Ignore vendor trees by default, but keep Google Site Kit autoload files
-# (Site Kit fatals without includes/vendor + third-party/vendor classmaps)
+# Ignore plugin/theme Composer vendor trees by default.
+# Keep WP core JS vendor + Google Site Kit autoload files (required at runtime).
 /vendor/
 **/vendor/
+!wp-includes/js/dist/vendor/
+!wp-includes/js/dist/vendor/**
 !wp-content/plugins/google-site-kit/**/vendor/
 !wp-content/plugins/google-site-kit/**/vendor/**
 
