@@ -49,8 +49,21 @@ function shh_patch_adarsh_tree( &$nodes, $page ) {
 				$s['editor'] = "<p><strong>Larger Construction Projects &amp; Renovations</strong> are handled under our parent company structure so you stay with a trusted local team from first call to final walkthrough.</p>\n<p>Whether you need a major remodel, structural work, or a multi-room renovation, you continue working through Southern Home Handyman — same site, same crew, clear ownership.</p>\n<ul><li><strong>Boxwood Enterprises LLC</strong> is the legal parent company.</li><li><strong>Boxwood Construction</strong> is its DBA for larger construction and renovation work.</li><li>Customers continue working through <strong>Southern Home Handyman</strong> with the same respectful service from first call to final walkthrough.</li></ul>\n<p>From major remodels to larger builds, ask us about construction-scale projects when you request an estimate.</p>";
 			}
 			if ( in_array( $id, array( '16da901', 'c1041f3', '71fb50b' ), true ) ) {
-				$s['align']            = 'center';
-				$s['hover_animation']  = 'grow';
+				$s['align']           = 'center';
+				$s['hover_animation'] = 'grow';
+				$s['selected_icon']   = array(
+					'library' => 'svg',
+					'value'   => array(
+						'id'  => 1855,
+						'url' => 'https://southernhomehandyman.com/wp-content/uploads/2025/09/send.svg',
+					),
+				);
+				$s['icon_align']  = 'left';
+				$s['icon_indent'] = array(
+					'unit'  => 'px',
+					'size'  => 6,
+					'sizes' => array(),
+				);
 			}
 			if ( in_array( $id, array( 'cd1c3dc', '7db3d0a', '0c739f7' ), true ) ) {
 				$s['flex_align_items'] = 'center';
@@ -94,6 +107,19 @@ function shh_patch_adarsh_tree( &$nodes, $page ) {
 			if ( in_array( $id, array( '691e72b', '1f12713' ), true ) ) {
 				$s['align']           = 'center';
 				$s['hover_animation'] = 'grow';
+				$s['selected_icon']   = array(
+					'library' => 'svg',
+					'value'   => array(
+						'id'  => 1855,
+						'url' => 'https://southernhomehandyman.com/wp-content/uploads/2025/09/send.svg',
+					),
+				);
+				$s['icon_align']  = 'left';
+				$s['icon_indent'] = array(
+					'unit'  => 'px',
+					'size'  => 6,
+					'sizes' => array(),
+				);
 			}
 		}
 
