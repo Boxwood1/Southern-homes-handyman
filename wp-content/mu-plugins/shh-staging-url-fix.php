@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: SHH Staging URL Fix
- * Description: On mainstaging only: keep page links on staging, but load media from production uploads (staging has no uploads copy).
+ * Description: On mainstaging only: keep page links and media on staging (after uploads are copied from production).
  * Author: SHH Launch
- * Version: 1.1.0
+ * Version: 1.2.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,8 +20,8 @@ function shh_is_mainstaging_host(): bool {
 
 /**
  * Rewrite HTML/URLs for staging:
- * - Page/nav/CTA links → mainstaging (stay on staging)
- * - /wp-content/uploads/ → live domain (images actually exist there)
+ * - Page/nav/CTA links → mainstaging
+ * - /wp-content/uploads/ → mainstaging (use the staging uploads folder)
  *
  * @param string $content Content or HTML.
  * @return string
@@ -34,7 +34,7 @@ function shh_rewrite_staging_urls( $content ) {
 	$prod  = 'https://southernhomehandyman.com';
 	$stage = 'https://mainstaging.southernhomehandyman.com';
 
-	// 0) Local-dev URLs accidentally saved into Elementor while editing via tunnel.
+	// Local-dev URLs accidentally saved into Elementor while editing via tunnel.
 	$content = str_replace(
 		array(
 			'http://127.0.0.1:8081',
@@ -44,24 +44,25 @@ function shh_rewrite_staging_urls( $content ) {
 			'http://127.0.0.1:8000',
 			'https://127.0.0.1:8000',
 		),
-		$prod,
+		$stage,
 		$content
 	);
 
-	// 1) Always serve media from production — staging uploads are missing / incomplete.
+	// Serve media from staging uploads (files copied from production).
 	$content = str_replace(
 		array(
-			$stage . '/wp-content/uploads/',
-			'http://mainstaging.southernhomehandyman.com/wp-content/uploads/',
+			$prod . '/wp-content/uploads/',
+			'http://southernhomehandyman.com/wp-content/uploads/',
+			'https://www.southernhomehandyman.com/wp-content/uploads/',
+			'http://www.southernhomehandyman.com/wp-content/uploads/',
 		),
-		$prod . '/wp-content/uploads/',
+		$stage . '/wp-content/uploads/',
 		$content
 	);
 
-	// 2) Point non-upload production URLs at staging so CTAs/nav do not leave staging.
-	//    Negative lookahead keeps /wp-content/uploads/ on production.
+	// Point remaining production URLs at staging so CTAs/nav stay on staging.
 	$content = preg_replace(
-		'#https?://(?:www\.)?southernhomehandyman\.com(?!/wp-content/uploads)#i',
+		'#https?://(?:www\.)?southernhomehandyman\.com#i',
 		$stage,
 		$content
 	);
@@ -88,12 +89,11 @@ if ( shh_is_mainstaging_host() ) {
 		0
 	);
 
-	// Page URLs → staging.
 	foreach ( array( 'home_url', 'site_url' ) as $hook ) {
 		add_filter( $hook, 'shh_rewrite_staging_urls', 99 );
 	}
 
-	// Attachment/media URLs must stay on production (files are not on staging disk).
+	// Keep attachment URLs on staging.
 	add_filter(
 		'wp_get_attachment_url',
 		static function ( $url ) {
@@ -102,10 +102,12 @@ if ( shh_is_mainstaging_host() ) {
 			}
 			return str_replace(
 				array(
-					'https://mainstaging.southernhomehandyman.com/wp-content/uploads/',
-					'http://mainstaging.southernhomehandyman.com/wp-content/uploads/',
+					'https://southernhomehandyman.com/wp-content/uploads/',
+					'http://southernhomehandyman.com/wp-content/uploads/',
+					'https://www.southernhomehandyman.com/wp-content/uploads/',
+					'http://www.southernhomehandyman.com/wp-content/uploads/',
 				),
-				'https://southernhomehandyman.com/wp-content/uploads/',
+				'https://mainstaging.southernhomehandyman.com/wp-content/uploads/',
 				$url
 			);
 		},
