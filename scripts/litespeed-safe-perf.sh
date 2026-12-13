@@ -27,9 +27,6 @@ set_opt optm-ggfonts_async 1
 set_opt optm-css_font_display 1
 set_opt optm-emoji_rm 1
 set_opt guest 1
-# WebP replacement (works when .ext.webp siblings exist OR Quic cloud img opt)
-set_opt img_optm-webp 1
-set_opt img_optm-webp_replace_srcset 1
 
 echo "=== Turn OFF aggressive opts that break Elementor / PSI ==="
 # Async CSS + UCSS often leave Elementor white/blank → LCP fails → Performance "!"
