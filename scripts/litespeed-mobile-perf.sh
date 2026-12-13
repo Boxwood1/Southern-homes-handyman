@@ -1,45 +1,60 @@
 #!/usr/bin/env bash
-# Apply LiteSpeed Cache settings that most improve mobile PageSpeed on this Elementor site.
+# Apply LiteSpeed Cache settings that help mobile PageSpeed on this Elementor site.
 # Run on staging: bash scripts/litespeed-mobile-perf.sh
 set -euo pipefail
 
 wp plugin is-active litespeed-cache || { echo "LiteSpeed Cache not active"; exit 1; }
 
-# Core page cache
-wp option patch update litespeed.conf.cache 1 2>/dev/null || wp litespeed-option set cache 1
+set_opt() {
+  local key="$1"
+  local val="$2"
+  if wp litespeed-option set "$key" "$val"; then
+    echo "OK  $key=$val"
+  else
+    echo "SKIP $key (not available on this LiteSpeed version)"
+  fi
+}
 
-# CSS
-wp litespeed-option set css_min 1
-wp litespeed-option set css_comb 1
-wp litespeed-option set optm-css_async 1
-wp litespeed-option set optm-ccss_per_url 1
-wp litespeed-option set optm-ucss 1
-wp litespeed-option set optm-ucss_inline 1
+echo "=== Cache ==="
+set_opt cache 1
+set_opt cache-mobile 1
 
-# JS — delay/defer heavy Elementor stacks on mobile
-wp litespeed-option set js_min 1
-wp litespeed-option set js_comb 0
-wp litespeed-option set optm-js_defer 1
-wp litespeed-option set optm-js_delay 2
+echo "=== CSS ==="
+set_opt optm-css_min 1
+set_opt optm-css_comb 1
+set_opt optm-css_async 1
+set_opt optm-ccss_per_url 1
+set_opt optm-ucss 1
+set_opt optm-ucss_inline 1
 
-# HTML minify
-wp litespeed-option set optm-html_min 1
+echo "=== JS ==="
+set_opt optm-js_min 1
+set_opt optm-js_comb 0
+# Load JS Deferred: 0=off, 1=deferred, 2=delayed
+set_opt optm-js_defer 2
+set_opt optm-ggfonts_async 1
+set_opt optm-css_font_display 1
+set_opt optm-emoji_rm 1
 
-# Images / LQIP
-wp litespeed-option set media-lazy 1
-wp litespeed-option set media-lazy_iframe 1
-wp litespeed-option set img_optm-auto 1 2>/dev/null || true
-wp litespeed-option set img_optm-webp 1 2>/dev/null || true
-wp litespeed-option set img_optm-webp_replace 1 2>/dev/null || true
+echo "=== HTML ==="
+set_opt optm-html_min 1
 
-# Guest / mobile optimization modes if available
-wp litespeed-option set guest 1 2>/dev/null || true
-wp litespeed-option set guest_optm 1 2>/dev/null || true
+echo "=== Media / images ==="
+set_opt media-lazy 1
+set_opt media-iframe_lazy 1
+set_opt img_optm-auto 1
+set_opt img_optm-webp 1
+set_opt img_optm-webp_replace 1
 
-# Purge + rebuild
-wp litespeed-purge all
+echo "=== Guest mode (faster first visit) ==="
+set_opt guest 1
+set_opt guest_optm 1
+
+echo "=== Purge ==="
+wp litespeed-purge all || true
 wp cache flush 2>/dev/null || true
 
-echo "LiteSpeed mobile opts applied. Re-run PageSpeed after a warm cache visit:"
-echo "  curl -sI https://mainstaging.southernhomehandyman.com/ >/dev/null"
-echo "  open 'https://pagespeed.web.dev/analysis?url=https://mainstaging.southernhomehandyman.com/'"
+echo
+echo "Done. Warm the homepage, then retest PageSpeed mobile:"
+echo "  curl -sI https://mainstaging.southernhomehandyman.com/ | head -5"
+echo "  https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fmainstaging.southernhomehandyman.com%2F&form_factor=mobile"
