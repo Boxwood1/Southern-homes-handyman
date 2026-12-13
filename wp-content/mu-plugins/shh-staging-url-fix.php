@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: SHH Staging URL Fix
- * Description: On mainstaging host only, rewrite absolute production links/assets to the staging domain so CTAs do not jump to live.
+ * Description: On mainstaging only: keep page links on staging, but load media from production uploads (staging has no uploads copy).
  * Author: SHH Launch
- * Version: 1.0.0
+ * Version: 1.1.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,34 +19,61 @@ function shh_is_mainstaging_host(): bool {
 }
 
 /**
- * Rewrite production absolute URLs to staging. Leaves emails untouched
- * (they do not use the https:// scheme prefix).
+ * Rewrite HTML/URLs for staging:
+ * - Page/nav/CTA links → mainstaging (stay on staging)
+ * - /wp-content/uploads/ → live domain (images actually exist there)
  *
  * @param string $content Content or HTML.
  * @return string
  */
-function shh_rewrite_prod_urls_to_staging( $content ) {
+function shh_rewrite_staging_urls( $content ) {
 	if ( ! is_string( $content ) || $content === '' || ! shh_is_mainstaging_host() ) {
 		return $content;
 	}
 
-	$prod  = array(
-		'https://southernhomehandyman.com',
-		'http://southernhomehandyman.com',
-		'https://www.southernhomehandyman.com',
-		'http://www.southernhomehandyman.com',
-	);
+	$prod  = 'https://southernhomehandyman.com';
 	$stage = 'https://mainstaging.southernhomehandyman.com';
 
-	return str_replace( $prod, $stage, $content );
+	// 0) Local-dev URLs accidentally saved into Elementor while editing via tunnel.
+	$content = str_replace(
+		array(
+			'http://127.0.0.1:8081',
+			'https://127.0.0.1:8081',
+			'http://localhost:8081',
+			'https://localhost:8081',
+			'http://127.0.0.1:8000',
+			'https://127.0.0.1:8000',
+		),
+		$prod,
+		$content
+	);
+
+	// 1) Always serve media from production — staging uploads are missing / incomplete.
+	$content = str_replace(
+		array(
+			$stage . '/wp-content/uploads/',
+			'http://mainstaging.southernhomehandyman.com/wp-content/uploads/',
+		),
+		$prod . '/wp-content/uploads/',
+		$content
+	);
+
+	// 2) Point non-upload production URLs at staging so CTAs/nav do not leave staging.
+	//    Negative lookahead keeps /wp-content/uploads/ on production.
+	$content = preg_replace(
+		'#https?://(?:www\.)?southernhomehandyman\.com(?!/wp-content/uploads)#i',
+		$stage,
+		$content
+	);
+
+	return is_string( $content ) ? $content : '';
 }
 
 if ( shh_is_mainstaging_host() ) {
-	// Catch Elementor / theme / widget output that still has hardcoded live URLs.
 	add_action(
 		'template_redirect',
 		static function () {
-			ob_start( 'shh_rewrite_prod_urls_to_staging' );
+			ob_start( 'shh_rewrite_staging_urls' );
 		},
 		0
 	);
@@ -55,14 +82,33 @@ if ( shh_is_mainstaging_host() ) {
 		'shutdown',
 		static function () {
 			if ( ob_get_level() > 0 ) {
-				ob_end_flush();
+				@ob_end_flush();
 			}
 		},
 		0
 	);
 
-	// Also fix common WP URL filters when Hostinger preview misseshardcoded strings.
-	foreach ( array( 'home_url', 'site_url', 'content_url', 'plugins_url', 'wp_get_attachment_url' ) as $hook ) {
-		add_filter( $hook, 'shh_rewrite_prod_urls_to_staging', 99 );
+	// Page URLs → staging.
+	foreach ( array( 'home_url', 'site_url' ) as $hook ) {
+		add_filter( $hook, 'shh_rewrite_staging_urls', 99 );
 	}
+
+	// Attachment/media URLs must stay on production (files are not on staging disk).
+	add_filter(
+		'wp_get_attachment_url',
+		static function ( $url ) {
+			if ( ! is_string( $url ) || $url === '' ) {
+				return $url;
+			}
+			return str_replace(
+				array(
+					'https://mainstaging.southernhomehandyman.com/wp-content/uploads/',
+					'http://mainstaging.southernhomehandyman.com/wp-content/uploads/',
+				),
+				'https://southernhomehandyman.com/wp-content/uploads/',
+				$url
+			);
+		},
+		100
+	);
 }
