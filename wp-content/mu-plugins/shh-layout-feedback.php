@@ -3,7 +3,7 @@
  * Plugin Name: SHH Layout Feedback (Adarsh)
  * Description: Center Service Areas / Boxwood CTAs, Discover Our Story spacing, align excellence card links.
  * Author: SHH Launch
- * Version: 1.1.0
+ * Version: 1.1.1
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -68,37 +68,32 @@ add_action(
 	text-align: center !important;
 }
 
-/* Dedicated to Excellence: equal-height cards, CTAs aligned at bottom */
+/* Dedicated to Excellence: equal-height cards, CTAs locked to same bottom */
 .elementor-element-4ff1cdc {
 	align-items: stretch !important;
 }
 .elementor-element-e718fc4,
 .elementor-element-99c80cc,
 .elementor-element-53bc638 {
+	position: relative !important;
 	display: flex !important;
 	flex-direction: column !important;
 	align-self: stretch !important;
 	height: auto !important;
 	min-height: 100% !important;
+	/* leave room for absolute CTA so text never overlaps */
+	padding-bottom: 96px !important;
 }
-.elementor-element-e718fc4 > .e-con-inner,
-.elementor-element-99c80cc > .e-con-inner,
-.elementor-element-53bc638 > .e-con-inner {
-	display: flex !important;
-	flex-direction: column !important;
-	flex: 1 1 auto !important;
-	height: 100% !important;
-	min-height: 100% !important;
-}
-.elementor-element-e718fc4 .elementor-element-48d975c,
-.elementor-element-99c80cc .elementor-element-78024f9,
-.elementor-element-53bc638 .elementor-element-6b13ecb,
 .elementor-element-48d975c,
 .elementor-element-78024f9,
 .elementor-element-6b13ecb {
-	margin-top: auto !important;
-	align-self: center !important;
-	width: 100% !important;
+	position: absolute !important;
+	left: 50px !important;
+	right: 50px !important;
+	bottom: 48px !important;
+	margin-top: 0 !important;
+	width: auto !important;
+	align-self: auto !important;
 }
 .elementor-element-48d975c .elementor-icon-box-wrapper,
 .elementor-element-78024f9 .elementor-icon-box-wrapper,
@@ -106,8 +101,22 @@ add_action(
 	justify-content: center !important;
 	align-items: center !important;
 }
+@media (max-width: 1024px) {
+	.elementor-element-48d975c,
+	.elementor-element-78024f9,
+	.elementor-element-6b13ecb {
+		left: 24px !important;
+		right: 24px !important;
+		bottom: 32px !important;
+	}
+	.elementor-element-e718fc4,
+	.elementor-element-99c80cc,
+	.elementor-element-53bc638 {
+		padding-bottom: 80px !important;
+	}
+}
 CSS;
-		wp_register_style( 'shh-layout-feedback', false, array(), '1.1.0' );
+		wp_register_style( 'shh-layout-feedback', false, array(), '1.1.1' );
 		wp_enqueue_style( 'shh-layout-feedback' );
 		wp_add_inline_style( 'shh-layout-feedback', $css );
 	},
