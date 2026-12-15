@@ -3,7 +3,7 @@
  * Plugin Name: SHH Layout Feedback (Adarsh)
  * Description: Center Service Areas / Boxwood CTAs, Discover Our Story spacing, align excellence card links.
  * Author: SHH Launch
- * Version: 1.1.1
+ * Version: 1.1.2
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -68,7 +68,7 @@ add_action(
 	text-align: center !important;
 }
 
-/* Dedicated to Excellence: equal-height cards, CTAs locked to same bottom */
+/* Dedicated to Excellence: equal-height cards, left-aligned content, CTAs on one baseline */
 .elementor-element-4ff1cdc {
 	align-items: stretch !important;
 }
@@ -78,11 +78,30 @@ add_action(
 	position: relative !important;
 	display: flex !important;
 	flex-direction: column !important;
+	align-items: flex-start !important;
 	align-self: stretch !important;
 	height: auto !important;
 	min-height: 100% !important;
-	/* leave room for absolute CTA so text never overlaps */
+	text-align: left !important;
 	padding-bottom: 96px !important;
+}
+.elementor-element-e718fc4 .elementor-widget,
+.elementor-element-99c80cc .elementor-widget,
+.elementor-element-53bc638 .elementor-widget,
+.elementor-element-e718fc4 .elementor-heading-title,
+.elementor-element-99c80cc .elementor-heading-title,
+.elementor-element-53bc638 .elementor-heading-title,
+.elementor-element-e718fc4 .elementor-widget-container,
+.elementor-element-99c80cc .elementor-widget-container,
+.elementor-element-53bc638 .elementor-widget-container,
+.elementor-element-e718fc4 .elementor-icon-wrapper,
+.elementor-element-99c80cc .elementor-icon-wrapper,
+.elementor-element-53bc638 .elementor-icon-wrapper {
+	text-align: left !important;
+	justify-content: flex-start !important;
+	align-self: flex-start !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
 }
 .elementor-element-48d975c,
 .elementor-element-78024f9,
@@ -94,12 +113,21 @@ add_action(
 	margin-top: 0 !important;
 	width: auto !important;
 	align-self: auto !important;
+	text-align: left !important;
 }
 .elementor-element-48d975c .elementor-icon-box-wrapper,
 .elementor-element-78024f9 .elementor-icon-box-wrapper,
 .elementor-element-6b13ecb .elementor-icon-box-wrapper {
-	justify-content: center !important;
+	justify-content: flex-start !important;
 	align-items: center !important;
+}
+.elementor-element-48d975c .elementor-icon-box-content,
+.elementor-element-78024f9 .elementor-icon-box-content,
+.elementor-element-6b13ecb .elementor-icon-box-content,
+.elementor-element-48d975c .elementor-icon-box-title,
+.elementor-element-78024f9 .elementor-icon-box-title,
+.elementor-element-6b13ecb .elementor-icon-box-title {
+	text-align: left !important;
 }
 @media (max-width: 1024px) {
 	.elementor-element-48d975c,
@@ -116,7 +144,7 @@ add_action(
 	}
 }
 CSS;
-		wp_register_style( 'shh-layout-feedback', false, array(), '1.1.1' );
+		wp_register_style( 'shh-layout-feedback', false, array(), '1.1.2' );
 		wp_enqueue_style( 'shh-layout-feedback' );
 		wp_add_inline_style( 'shh-layout-feedback', $css );
 	},
